@@ -65,6 +65,7 @@ jobs:
             POSTGRES_PASSWORD=$POSTGRES_PASSWORD
             MCP_SERVER_URL=https://order-mcp-74afyau24q-uc.a.run.app/mcp
             ECR_REPOSITORY_URL=$ECR_REGISTRY
+            CORS_ORIGINS=https://meridian-electronics.com,https://www.meridian-electronics.com
             EOF
 
       - name: Sync compose file and Caddyfile
