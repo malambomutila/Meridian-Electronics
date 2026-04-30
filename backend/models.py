@@ -7,9 +7,8 @@ class Session(BaseModel):
     customer_name: Optional[str] = None
     customer_email: Optional[str] = None
     # Signed JWT — issued after verify_customer_pin succeeds.
-    # Agent 2 (Clerk): replace this with a Clerk session token.
     session_token: Optional[str] = None
-    # Postgres conversation UUID — returned on first turn, sent back on all subsequent turns.
+    # Returned on first turn, echoed back by the client on subsequent turns.
     conversation_id: Optional[str] = None
 
 

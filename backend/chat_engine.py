@@ -1,9 +1,9 @@
 """
-Streaming agentic loop: OpenAI tool-use → MCP calls → SSE events.
+OpenAI tool-use loop → MCP calls → SSE stream.
 
-Event schema (each line is `data: <json>\\n\\n`):
-  {"type": "status",  "content": "Searching products…"}   — tool call in flight
-  {"type": "token",   "content": "Here are"}              — streamed text chunk
+SSE event types:
+  {"type": "status",  "content": "Searching products…"}
+  {"type": "token",   "content": "Here are"}
   {"type": "done",    "session": {...}, "conversation_id": "uuid"}
   {"type": "error",   "content": "Something went wrong"}
 """

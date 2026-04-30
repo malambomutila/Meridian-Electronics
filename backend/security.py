@@ -1,9 +1,6 @@
 """
-Lightweight JWT session tokens for PIN-authenticated customers.
-
-Designed to be Clerk-compatible: Agent 2 can add Clerk JWT validation as an
-additional verify path without touching this file — just add a second
-dependency in main.py that calls clerk_sdk.verify_token().
+JWT session tokens for PIN-authenticated customers.
+Issued after verify_customer_pin succeeds, validated on every subsequent request.
 """
 
 import os
@@ -13,7 +10,6 @@ from typing import Optional
 import jwt
 from fastapi import HTTPException
 
-# Agent 2: replace SESSION_SECRET with Clerk's JWKS URL when adding Clerk auth.
 SESSION_SECRET = os.getenv("SESSION_SECRET", "change-me-in-production")
 ALGORITHM = "HS256"
 TOKEN_TTL_HOURS = 24

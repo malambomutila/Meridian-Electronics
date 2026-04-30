@@ -95,7 +95,7 @@ async def chat(request: Request, body: ChatRequest):
 
 @app.get("/api/conversations/{conversation_id}/messages")
 async def get_messages(conversation_id: str, request: Request):
-    """Return message history for a conversation (Agent 2: add Clerk auth guard here)."""
+    """Return message history for a conversation."""
     pool = request.app.state.db
     messages = await get_conversation_messages(pool, conversation_id)
     return {"conversation_id": conversation_id, "messages": messages}
