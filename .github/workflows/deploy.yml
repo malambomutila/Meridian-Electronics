@@ -60,7 +60,7 @@ jobs:
             sudo chown -R "$USER:$USER" /opt/meridian
             cat > /opt/meridian/.env <<EOF
             OPENAI_API_KEY=$OPENAI_API_KEY
-            OPENAI_MODEL=gpt-4.1
+            OPENAI_MODEL=gpt-4.1-mini
             SESSION_SECRET=$SESSION_SECRET
             POSTGRES_PASSWORD=$POSTGRES_PASSWORD
             MCP_SERVER_URL=https://order-mcp-74afyau24q-uc.a.run.app/mcp

@@ -32,7 +32,7 @@ from .tools import TOOL_DEFINITIONS
 log = get_logger(__name__)
 
 client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1")
+MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 
 SYSTEM_PROMPT = """You are Malambo, the virtual support assistant for Meridian Electronics — a company that sells computers, monitors, printers, networking gear, and accessories.
 

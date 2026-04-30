@@ -25,7 +25,7 @@ services:
     env_file: .env
     environment:
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must be set}
-      OPENAI_MODEL: "gpt-4.1"
+      OPENAI_MODEL: "gpt-4.1-mini"
       DATABASE_URL: "postgresql://meridian:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/meridian"
     depends_on:
       postgres:

@@ -13,7 +13,7 @@ COPY frontend/ ./
 ARG BACKEND_URL=http://backend:8000
 ENV BACKEND_URL=$BACKEND_URL
 
-RUN npm run build
+RUN mkdir -p public && npm run build
 
 # ── Production image ────────────────────────────────────────────────────────────
 FROM node:20-alpine AS runner
