@@ -1,0 +1,66 @@
+# AWS EC2 production — pull pre-built images from ECR
+# Usage: docker compose -f docker-compose.prod.yml up -d
+# Required env vars (set in .env or shell):
+#   ECR_REPOSITORY_URL, SESSION_SECRET, OPENAI_API_KEY
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: meridian
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: meridian
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meridian"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: ${ECR_REPOSITORY_URL}/meridian-backend:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must be set}
+      OPENAI_MODEL: "gpt-4.1"
+      DATABASE_URL: "postgresql://meridian:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/meridian"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    image: ${ECR_REPOSITORY_URL}/meridian-frontend:latest
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+      NODE_ENV: production
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

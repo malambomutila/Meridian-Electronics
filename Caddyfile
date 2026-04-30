@@ -1,0 +1,3 @@
+meridian-electronics.com, www.meridian-electronics.com {
+    reverse_proxy frontend:3000
+}

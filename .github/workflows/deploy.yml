@@ -1,0 +1,96 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push backend
+        env:
+          IMAGE: ${{ secrets.ECR_REGISTRY }}/meridian-backend
+          SHA: ${{ github.sha }}
+        run: |
+          docker build -f backend/Dockerfile -t "$IMAGE:latest" -t "$IMAGE:$SHA" .
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:$SHA"
+
+      - name: Build & push frontend
+        env:
+          IMAGE: ${{ secrets.ECR_REGISTRY }}/meridian-frontend
+          SHA: ${{ github.sha }}
+        run: |
+          docker build -f frontend/Dockerfile \
+            --build-arg BACKEND_URL=http://backend:8000 \
+            -t "$IMAGE:latest" -t "$IMAGE:$SHA" .
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:$SHA"
+
+      - name: Write prod env & sync files to EC2
+        uses: appleboy/ssh-action@v1
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: OPENAI_API_KEY,SESSION_SECRET,POSTGRES_PASSWORD,ECR_REGISTRY
+          script: |
+            sudo mkdir -p /opt/meridian
+            sudo chown -R "$USER:$USER" /opt/meridian
+            cat > /opt/meridian/.env <<EOF
+            OPENAI_API_KEY=$OPENAI_API_KEY
+            OPENAI_MODEL=gpt-4.1
+            SESSION_SECRET=$SESSION_SECRET
+            POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+            MCP_SERVER_URL=https://order-mcp-74afyau24q-uc.a.run.app/mcp
+            ECR_REPOSITORY_URL=$ECR_REGISTRY
+            EOF
+
+      - name: Sync compose file and Caddyfile
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "docker-compose.prod.yml,Caddyfile"
+          target: /opt/meridian/
+
+      - name: Restart services
+        uses: appleboy/ssh-action@v1
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: AWS_REGION,ECR_REGISTRY
+          script: |
+            aws ecr get-login-password --region "$AWS_REGION" \
+              | sudo docker login --username AWS --password-stdin "$ECR_REGISTRY"
+            cd /opt/meridian
+            sudo mv docker-compose.prod.yml docker-compose.yml 2>/dev/null || true
+            sudo ECR_REPOSITORY_URL="$ECR_REGISTRY" docker compose pull
+            sudo ECR_REPOSITORY_URL="$ECR_REGISTRY" docker compose up -d --remove-orphans
+            sudo docker compose ps

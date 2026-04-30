@@ -1,0 +1,30 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Next.js
+frontend/.next/
+frontend/node_modules/
+frontend/out/
+
+# Data
+data/
+*.sqlite
+
+# SSH keys
+*.pem
+
+# Docker
+*.log
+
+
+Z1.md
+Z2.md

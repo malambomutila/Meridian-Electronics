@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Smooth scrollbar for chat area */
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+/* Prose tweaks for assistant markdown inside bubbles */
+.prose-chat table {
+  @apply w-full text-sm border-collapse;
+}
+.prose-chat th {
+  @apply bg-gray-100 px-3 py-2 text-left font-semibold border border-gray-200;
+}
+.prose-chat td {
+  @apply px-3 py-2 border border-gray-200;
+}
+.prose-chat tr:nth-child(even) td {
+  @apply bg-gray-50;
+}
+.prose-chat ul {
+  @apply list-disc pl-5 space-y-1;
+}
+.prose-chat ol {
+  @apply list-decimal pl-5 space-y-1;
+}
+.prose-chat p {
+  @apply mb-2 last:mb-0;
+}
+.prose-chat strong {
+  @apply font-semibold;
+}
+.prose-chat code {
+  @apply bg-gray-100 rounded px-1 py-0.5 text-xs font-mono;
+}
